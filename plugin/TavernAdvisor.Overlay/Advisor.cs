@@ -39,8 +39,15 @@ namespace TavernAdvisor.Overlay
         /// <summary>Every poll: whether Hearthstone runs now.</summary>
         public void Tick(bool hearthstoneRunning)
         {
-            if (!_settings().StartAdvisor)
+            if (!_settings().AdvisorOn)
+            {
+                if (Running)
+                {
+                    _log("the advice is switched off (start_advisor / advisor_until): stopping the advisor");
+                    Stop();
+                }
                 return;
+            }
             if (hearthstoneRunning)
                 _hearthstoneSeen = DateTime.Now;
             if ((DateTime.Now - _hearthstoneSeen).TotalSeconds > AwayS)

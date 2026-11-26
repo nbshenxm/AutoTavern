@@ -18,6 +18,12 @@ namespace TavernAdvisor.Overlay
         public int MaxSteps = 6;
         public double Scale = 1.0;
         public bool CardArt = true;
+        /// <summary>"advisor_until": from this time on the advisor isn't run and nothing is shown (Battlegrounds
+        /// Season 15, patch 37.2 on Dec 1, 2026: 162 new cards the simulator and the network don't know; docs/WRAPUP.md).
+        /// Remove the key, or set a later time, to bring the advice back.</summary>
+        public DateTime? AdvisorUntil;
+        /// <summary>The advice is on: start_advisor and before advisor_until.</summary>
+        public bool AdvisorOn => StartAdvisor && (AdvisorUntil == null || DateTime.Now < AdvisorUntil);
         /// <summary>The file read (for the log).</summary>
         public string Source = "defaults";
 
@@ -55,6 +61,8 @@ namespace TavernAdvisor.Overlay
                     s.MaxSteps = (int?)Num(j, "max_steps") ?? s.MaxSteps;
                     s.Scale = Num(j, "scale") ?? s.Scale;
                     s.CardArt = Bool(j, "card_art") ?? s.CardArt;
+                    if (Str(j, "advisor_until") is string until && DateTime.TryParse(until, out DateTime t))
+                        s.AdvisorUntil = t;
                     s.Source = path;
                     break;
                 }

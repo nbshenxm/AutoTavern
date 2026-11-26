@@ -65,7 +65,8 @@ namespace TavernAdvisor.Overlay
             HwndSource.FromHwnd(_hwnd)?.AddHook(Hook);
             if (!Native.RegisterHotKey(_hwnd, HotkeyId, Native.MOD_CONTROL | Native.MOD_SHIFT | Native.MOD_NOREPEAT, 0x42))
                 Log("Ctrl+Shift+B is taken (HDT's plugin?): no flagging from the overlay");
-            Log($"overlay started (settings: {_settings.Source}; advice: {_settings.AdviceFile})");
+            Log($"overlay started (settings: {_settings.Source}; advice: {_settings.AdviceFile}; "
+                + (_settings.AdvisorOn ? $"on until {_settings.AdvisorUntil?.ToString("s") ?? "-"}" : "switched off") + ")");
             _timer.Start();
         }
 
@@ -126,7 +127,7 @@ namespace TavernAdvisor.Overlay
                     Native.SetWindowPos(_hwnd, Native.HWND_TOPMOST, x, y, w, h, Native.SWP_NOACTIVATE | Native.SWP_NOOWNERZORDER);
                 }
                 string path = _settings.AdviceFile;
-                if (!InBattlegrounds() || !File.Exists(path)
+                if (!_settings.AdvisorOn || !InBattlegrounds() || !File.Exists(path)
                     || (DateTime.Now - File.GetLastWriteTime(path)).TotalSeconds > _settings.StaleSeconds)
                 {
                     _view.Box.Visibility = Visibility.Collapsed;
@@ -168,7 +169,7 @@ namespace TavernAdvisor.Overlay
             _settings = Settings.Load();
             _view.Apply(_settings);
             _shownWritten = DateTime.MinValue;   // redraw with the new settings
-            Log($"settings reloaded ({_settings.Source})");
+            Log($"settings reloaded ({_settings.Source}; the advice {(_settings.AdvisorOn ? "on" : "switched off")})");
         }
 
         void Hide2()
