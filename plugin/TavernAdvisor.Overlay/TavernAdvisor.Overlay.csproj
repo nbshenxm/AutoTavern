@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The Battlegrounds advice overlay as its own program (HDT ends plugins on Nov 30, 2026; the constructed
+       advisor's engine/HsAdvisor.Overlay, adapted): a see-through, click-through window kept over Hearthstone's.
+       Passive: it reads the advisor's files (%LOCALAPPDATA%\TavernAdvisor) and Hearthstone's window position only,
+       never the game's memory or files. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>disable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>TavernAdvisor.Overlay</AssemblyName>
+    <RootNamespace>TavernAdvisor.Overlay</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+
+</Project>

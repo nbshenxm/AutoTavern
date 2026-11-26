@@ -1,6 +1,6 @@
 # Battlegrounds advisor: plan
 
-Goal: advice in HDT during the recruit phase of a Battlegrounds game: what to buy, sell, play,
+Goal: advice over Hearthstone (HDT's overlay until Nov 26, its own overlay since) during the recruit phase of a Battlegrounds game: what to buy, sell, play,
 when to level and refresh, and how to order the warband, from a policy trained in TavernGym.
 
 "Usable" means: within about a second of each recruit decision, the overlay shows a recommended
@@ -10,8 +10,17 @@ action (and the next few). It reads only Power.log. It never acts for the player
 
 Like the constructed advisor (D:\GitHub\Hearthstone_AI_Advisor):
 
-- **HDT plugin** (C#, net472, WPF overlay): starts the advisor process, polls its advice file,
-  draws the overlay. It is its own plugin (`TavernAdvisor`), separate from the constructed one.
+- **Overlay** (C#, net10 WPF, `plugin/TavernAdvisor.Overlay`; since Nov 26, as HDT ends plugins on
+  Nov 30, 2026): its own program, started at logon (`scripts/install_overlay.ps1`, task "TavernAdvisor
+  Overlay"). A see-through, click-through window over Hearthstone, shown while Hearthstone is in front:
+  it starts the advisor while Hearthstone runs, and shows `advice.json` while `game.json` says a
+  Battlegrounds game is on. Ctrl+Shift+B flags bad advice. Card tiles from HearthstoneJSON's art
+  server, cached in `%LOCALAPPDATA%\TavernAdvisor\tiles`. Settings: `%APPDATA%\TavernAdvisor\overlay.json`
+  (edits apply while it runs); log `%LOCALAPPDATA%\TavernAdvisor\overlay.log`; `TavernAdvisor.Overlay.exe
+  --render advice.json out.png` draws an advice file to a picture, `--exit` closes it. Adapted from
+  the constructed advisor's overlay; the two run side by side. The HDT plugin
+  (`plugin/TavernAdvisor.HdtPlugin`) is retired: the installer moves its DLL to
+  `%APPDATA%\TavernAdvisor\hdt_plugin_backup`.
 - **Advisor process** (Python, `taverngym` conda env): follows the newest Power.log. At each
   recruit decision it rebuilds the state in TavernGym, asks the policy, and writes the advice.
 - **Policy**: the scripted bot first (v0), then the trained network (PPO).

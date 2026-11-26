@@ -333,3 +333,32 @@ def test_collapse_cancels_freeze_toggles_across_other_steps():
     assert got == [("Buy", "BG_A"), ("Play", "BG_B"), (v("freeze"), None)]
     got = verbs(display.collapse([fz, buy, row(v("refresh")), row("Buy", "BG_C"), fz], loc))
     assert got == [(v("freeze"), None), ("Buy", "BG_A"), (v("refresh"), None), ("Buy", "BG_C"), (v("freeze"), None)]
+
+
+def test_the_battlegrounds_flag_follows_the_game_across_reconnects():
+    """Tracker.battlegrounds (the overlay's game.json): on from the game's first decision, kept
+    through a reconnect's CREATE_GAME, off at the game's end."""
+    from advisor import live, logs
+    tracker = live.Tracker(logs.skin_parents(CARDS), name=LOG.parent.name)
+    first, at_create, after_end = None, [], None
+    with open(LOG, encoding="utf-8", errors="replace") as f:
+        for line in f:
+            if live.CREATE_GAME in line and first is not None:
+                at_create.append(tracker.battlegrounds)
+            d = tracker.feed(line)
+            if d is not None and first is None:
+                first = tracker.battlegrounds
+            if live.GAME_END in line and "GameState.DebugPrintPower()" in line:
+                after_end = tracker.battlegrounds
+    assert first is True
+    assert at_create and all(at_create)  # the reconnects keep it on
+    assert after_end is False and tracker.battlegrounds is False
+
+
+def test_publish_game_writes_the_flag(tmp_path):
+    from advisor import live
+    live.publish_game(True, "Hearthstone_x", tmp_path)
+    got = json.loads((tmp_path / "game.json").read_text(encoding="utf-8"))
+    assert got["battlegrounds"] is True and got["log"] == "Hearthstone_x"
+    live.publish_game(False, "Hearthstone_x", tmp_path)
+    assert json.loads((tmp_path / "game.json").read_text(encoding="utf-8"))["battlegrounds"] is False

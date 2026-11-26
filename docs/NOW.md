@@ -21,6 +21,10 @@ MMR (master play). Releases: [ROADMAP.md](ROADMAP.md#releases-from-2026-10-31); 
 - [ ] Bob's Buddy disagreements: 8 combat Hero Powers and 2 trinkets (none in your logs)
 - [ ] A Hero Power exam; a rating ladder and league
 
+## Done (Nov 26)
+
+- [x] **The advice has its own overlay** (HDT ends plugins on Nov 30): plugin/TavernAdvisor.Overlay, installed and started at logon; same look and settings as the plugin, Ctrl+Shift+B to flag; the HDT plugin retired (its DLL kept as a backup). First real game with it still to come
+
 ## Done (Nov 10)
 
 - [x] **Project paused** (your decision): plan2 stopped at it 5553 after its plan_check at it 5000 (the plan effect faded: plan minions at round 8 +0.11 ± 0.17, was +0.58; planned seats place worse); main1 stays at it 5200; the office handed to the constructed track

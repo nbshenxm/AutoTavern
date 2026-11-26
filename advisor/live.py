@@ -3,8 +3,9 @@
 At every Options packet of the player's recruit phase it rebuilds the lobby in TavernGym
 (advisor.bridge), asks the policy for the turn's plan, keeps the first step only when the client
 offers it too, adds combat odds against the next opponent's last seen warband, and writes the
-advice to `advice.json` in the live folder (the HDT plugin shows it). It reads the log only and
-never acts in the game.
+advice to `advice.json` in the live folder (the overlay shows it: plugin/TavernAdvisor.Overlay),
+and whether a Battlegrounds game is on to `game.json`. It reads the log only and never acts in
+the game.
 
     python -X utf8 -m advisor.live                      # follow the newest Power.log
     python -X utf8 -m advisor.live --replay PATH        # a recorded log, timed (no waiting)
@@ -39,6 +40,8 @@ CARDS = next((d for d in (Path(__file__).resolve().parents[1] / "data" / "client
 LIVE_DIR = Path(os.environ.get("LOCALAPPDATA", ".")) / "TavernAdvisor"
 MODEL = Path(__file__).resolve().parents[1] / "data" / "models" / "best.pt"
 CREATE_GAME = "GameState.DebugPrintPower() - CREATE_GAME"
+# A game's end, on a GameState.DebugPrintPower() line (for the overlay's game.json)
+GAME_END = "TAG_CHANGE Entity=GameEntity tag=STATE value=COMPLETE"
 OPTIONS = "GameState.DebugPrintOptions()"
 CHOICES = "GameState.DebugPrintEntityChoices()"
 MAX_PLAN = 80  # above the largest turn action cap (GAME_CONFIG), so a plan reaches End Turn
@@ -68,10 +71,16 @@ class Tracker:
         self.combat = False  # the combat phase is on (the overlay hides the advice)
         self.reported_choice = None  # (segment, choice id) of the last open choice advised
         self.tavern_seen = set()  # Tavern cards seen this game: the lobby's types (bridge)
+        # A Battlegrounds game is on (the standalone overlay shows the advice only then; HDT's
+        # IsBattlegroundsMatch for the plugin): from its first decision to the game's end, kept
+        # across a reconnect's CREATE_GAME
+        self.battlegrounds = False
 
     def feed(self, line):
         """Parse one line; returns a decision ready for advice, or None."""
         out = None
+        if GAME_END in line and "GameState.DebugPrintPower()" in line:
+            self.battlegrounds = False
         if CREATE_GAME in line:
             self._close_segment()
             self.segment += 1
@@ -100,10 +109,12 @@ class Tracker:
         tree = self.parser.games[-1]
         if self.exporter is None:
             if not logs.is_bg(tree):
+                self.battlegrounds = False
                 return None
             meta = {"log": self.name, "segment": self.segment, "build": 0,
                     "player_id": self.player_id}
             self.exporter = decisions.DecisionExporter(tree, self.skins, meta)
+            self.battlegrounds = True
         pk = tree.packets
         while self.exported < len(pk):
             p = pk[self.exported]
@@ -777,6 +788,18 @@ def publish(advice, live_dir):
     os.replace(tmp, live_dir / "advice.json")
 
 
+def publish_game(battlegrounds, log, live_dir):
+    """game.json: whether a Battlegrounds game is on (Tracker.battlegrounds). The standalone
+    overlay (plugin/TavernAdvisor.Overlay; HDT ends plugins on Nov 30, 2026) shows the advice
+    only then, as HDT's IsBattlegroundsMatch did for the plugin."""
+    live_dir.mkdir(parents=True, exist_ok=True)
+    tmp = live_dir / "game.json.tmp"
+    tmp.write_text(json.dumps({"battlegrounds": bool(battlegrounds), "log": log,
+                               "time": datetime.now().isoformat(timespec="seconds")}),
+                   encoding="utf-8")
+    os.replace(tmp, live_dir / "game.json")
+
+
 # ---------------------------------------------------------------------- modes
 
 def replay(path, skins, locale, live_dir=None, limit=None, policy=(None, "scripted bot (v0)")):
@@ -805,11 +828,18 @@ def replay(path, skins, locale, live_dir=None, limit=None, policy=(None, "script
 
 def follow(log_dir, skins, locale, live_dir, poll=0.1, policy=(None, "scripted bot (v0)")):
     path, tr, offset, rest = None, None, 0, b""
+    game_shown = None  # the game.json last written (publish_game)
     while True:
         newest = newest_log(log_dir)
         if newest != path and newest is not None:
             path, tr, offset, rest = newest, Tracker(skins, name=newest.parent.name), 0, b""
             print(f"following {path}", flush=True)
+        if tr is not None and (tr.battlegrounds, tr.name) != game_shown:
+            try:
+                publish_game(tr.battlegrounds, tr.name, live_dir)
+                game_shown = (tr.battlegrounds, tr.name)
+            except OSError:
+                pass  # tried again on the next pass
         if path is None or not path.exists():
             time.sleep(1.0)
             continue

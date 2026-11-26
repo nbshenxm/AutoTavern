@@ -1,3 +1,4 @@
+# RETIRED Nov 26 (HDT ends plugins on Nov 30, 2026): use scripts/install_overlay.ps1.
 # Build the Tavern Advisor HDT plugin and install it into HDT's plugin folder.
 # HDT must be closed (it locks loaded plugin DLLs). An existing taverngym.plugin.json (your
 # settings) is kept; delete it to get the defaults again. Enable the plugin once in HDT:
