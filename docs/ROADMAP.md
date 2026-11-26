@@ -1,5 +1,7 @@
 # Battlegrounds advisor: plan
 
+**Archived Nov 26, 2026: [WRAPUP.md](WRAPUP.md)** (what was built, the results, the lessons, what a restart needs).
+
 Goal: advice over Hearthstone (HDT's overlay until Nov 26, its own overlay since) during the recruit phase of a Battlegrounds game: what to buy, sell, play,
 when to level and refresh, and how to order the warband, from a policy trained in TavernGym.
 

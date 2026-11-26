@@ -4,7 +4,7 @@ Short and current: the progress page shows the first three "Next up" items at th
 MMR (master play). Releases: [ROADMAP.md](ROADMAP.md#releases-from-2026-10-31); training:
 [TRAINING_PLAN.md](TRAINING_PLAN.md); simulator: [AUDIT.md](AUDIT.md).
 
-**Paused (Nov 10, your decision).** The advisor stays on R7 (main1 it 5200); no BG job runs on the office, which is the constructed track's for now. Why: main1's gains in the simulator are shrinking (R3->R6 took 1,400 iterations for -0.18 places, R6->R7 3,800 for -0.19), they are measured only against our own networks and bots, and the known gap to master play (tribe commitment in the mid-game) is widening (on-tribe buys R6 36%, R7 22%, you 58%); every experiment aimed at it failed, plan2's plan effect faded by it 5000. A restart needs a new way to measure strength against human-level play or a new idea for the commitment gap, not more of the same training.
+**Archived (Nov 26): see [WRAPUP.md](WRAPUP.md).** The advice switches itself off on Dec 1 (Season 15); the hourly model sync is disabled. **Paused (Nov 10, your decision).** The advisor stays on R7 (main1 it 5200); no BG job runs on the office, which is the constructed track's for now. Why: main1's gains in the simulator are shrinking (R3->R6 took 1,400 iterations for -0.18 places, R6->R7 3,800 for -0.19), they are measured only against our own networks and bots, and the known gap to master play (tribe commitment in the mid-game) is widening (on-tribe buys R6 36%, R7 22%, you 58%); every experiment aimed at it failed, plan2's plan effect faded by it 5000. A restart needs a new way to measure strength against human-level play or a new idea for the commitment gap, not more of the same training.
 
 ## Running
 
@@ -23,6 +23,7 @@ MMR (master play). Releases: [ROADMAP.md](ROADMAP.md#releases-from-2026-10-31); 
 
 ## Done (Nov 26)
 
+- [x] **Archived:** the advice off from Dec 1 00:00 (overlay.json `advisor_until`; Season 15 brings 162 cards the simulator and network don't know), the "TavernAdvisor Model Sync" task disabled, the wrap-up written (docs/WRAPUP.md)
 - [x] **The advice has its own overlay** (HDT ends plugins on Nov 30): plugin/TavernAdvisor.Overlay, installed and started at logon; same look and settings as the plugin, Ctrl+Shift+B to flag; the HDT plugin retired (its DLL kept as a backup). First real game with it still to come
 
 ## Done (Nov 10)
